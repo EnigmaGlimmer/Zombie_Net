@@ -1,5 +1,5 @@
 Description: Disputes
-Network: ../examples/dispute-valid-block.json
+Network: ./dispute-valid-block.json
 Creds: config.gcloud
 
 # This is a comment!
