@@ -2,12 +2,12 @@
 timeout = 1000
 
 [relaychain]
-default_image = "{{SYNTHIMAGE}}"
+default_image = "{{ZOMBIENET_INTEGRATION_TEST_IMAGE}}"
 chain = "wococo-local"
-chain_spec_path = "/Users/pepo/parity/zombie-net/bins/wococo-local.json"
+#chain_spec_path = "<path to local>/wococo-local.json"
 command = "polkadot"
   # [[relaychain.default_overrides]]
-  #   local_path = "/Users/pepo/parity/zombie-net/bins/polkadot"
+  #   local_path = "<path to local>/polkadot"
   #   remote_path = "/cfg/polkadot"
 
   [[relaychain.nodes]]
@@ -33,11 +33,11 @@ command = "polkadot"
   validator = true
   command = "/cfg/malus dispute-ancestor"
   extra_args = ["--dave", "-lparachain=debug"]
-  image = "{{MALUSIMAGE}}"
+  image = "{{MALUS_IMAGE}}"
   autoConnectApi = false
-    [[relaychain.nodes.overrides]]
-      local_path = "/Users/pepo/parity/zombie-net/bins/malus"
-      remote_path = "/cfg/malus"
+#    [[relaychain.nodes.overrides]]
+#      local_path = "<path to local>/malus"
+#      remote_path = "/cfg/malus"
 
 
 [[parachains]]
@@ -45,6 +45,6 @@ id = 100
 
   [parachains.collator]
   name = "collator01"
-  image = "{{COLIMAGE}}"
+  image = "{{COL_IMAGE}}"
   command = "/usr/local/bin/adder-collator"
   args = ["-lparachain=debug"]
