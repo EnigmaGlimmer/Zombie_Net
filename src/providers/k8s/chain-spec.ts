@@ -1,7 +1,8 @@
-import { genPodDef, getClient } from ".";
-import { DEFAULT_CHAIN_SPEC_PATH, TRANSFER_CONTAINER_NAME, FINISH_MAGIC_FILE, DEFAULT_CHAIN_SPEC_COMMAND, DEFAULT_CHAIN_SPEC_RAW_PATH } from "../../configManager";
+import { genNodeDef, createTempNodeDef } from "./dynResourceDefinition";
+import { getClient } from "../client";
+import { DEFAULT_CHAIN_SPEC_PATH, DEFAULT_CHAIN_SPEC_COMMAND, DEFAULT_CHAIN_SPEC_RAW_PATH } from "../../configManager";
 import { ComputedNetwork } from "../../types";
-import { createTempNodeDef, sleep, writeLocalJsonFile } from "../../utils";
+import { sleep } from "../../utils";
 const debug = require("debug")("zombie::kube::chain-spec");
 
 import fs from "fs";
@@ -18,7 +19,7 @@ export async function setupChainSpec(namespace: string, networkSpec: ComputedNet
         const fullCommand = `${chainSpecCommand} > ${plainChainSpecOutputFilePath}`;
         const node = createTempNodeDef("temp", defaultImage, chainName, fullCommand);
 
-        const podDef = await genPodDef(namespace, node);
+        const podDef = await genNodeDef(namespace, node);
         const podName = podDef.metadata.name;
         await client.spawnFromDef(podDef);
 
@@ -43,9 +44,7 @@ export async function setupChainSpec(namespace: string, networkSpec: ComputedNet
 }
 
 export async function getChainSpecRaw(namespace: string, image: string, chainName: string, chainFullPath: string): Promise<any> {
-    // backup plain file
     const plainPath = chainFullPath.replace(".json", "-plain.json");
-    // fs.copyFileSync(chainFullPath, plainPath);
 
     const remoteChainSpecFullPath = DEFAULT_CHAIN_SPEC_PATH.replace(/{{chainName}}/, chainName);
     const remoteChainSpecRawFullPath = DEFAULT_CHAIN_SPEC_RAW_PATH.replace(/{{chainName}}/, chainName);
@@ -53,7 +52,7 @@ export async function getChainSpecRaw(namespace: string, image: string, chainNam
     const fullCommand = `${chainSpecCommandRaw}  --raw > ${remoteChainSpecRawFullPath}`;
     const node = createTempNodeDef("temp", image, chainName, fullCommand );
 
-    const podDef = await genPodDef(namespace, node);
+    const podDef = await genNodeDef(namespace, node);
     const podName = podDef.metadata.name;
 
     const client = getClient();
@@ -85,7 +84,7 @@ export async function getChainSpecRaw(namespace: string, image: string, chainNam
 
     if(!isValid) {
         try {
-            const result = await client.kubectl(["exec", podName, "--", "cat", remoteChainSpecRawFullPath]);
+            const result = await client.runCommand(["exec", podName, "--", "cat", remoteChainSpecRawFullPath]);
             if(result.exitCode === 0 && result.stdout.length > 0) {
                 // TODO: remove this debug when we get this fixed.
                 debug(result.stdout);
